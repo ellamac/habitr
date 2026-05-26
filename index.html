@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1a1a1a">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <title>Habit Tracker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f5f5f3;
+      color: #1a1a1a;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 1rem 1rem 3rem;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .sub {
+      color: #888;
+      font-size: 13px;
+      margin-bottom: 1.25rem;
+    }
+
+    nav {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 1.5rem;
+      background: #e8e6e0;
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    nav button {
+      flex: 1;
+      border: none;
+      background: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: #555;
+      transition: all 0.15s;
+    }
+
+    nav button.active {
+      background: #fff;
+      color: #1a1a1a;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      border: 0.5px solid #ddd;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #666;
+      margin-bottom: 4px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 0.5px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: #1a1a1a;
+      outline: none;
+      font-family: inherit;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #888;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 0.5px solid #ccc;
+      background: #fff;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: #1a1a1a;
+      transition: all 0.15s;
+    }
+
+    .btn:hover {
+      background: #f0ede8;
+    }
+
+    .btn-primary {
+      background: #1a1a1a;
+      color: #fff;
+      border-color: #1a1a1a;
+    }
+
+    .btn-primary:hover {
+      background: #333;
+    }
+
+    .btn-danger {
+      color: #a32d2d;
+      border-color: #f7c1c1;
+    }
+
+    .btn-danger:hover {
+      background: #fcebeb;
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 0.875rem;
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Scale buttons */
+    .scale-row {
+      display: flex;
+      gap: 5px;
+      margin: 0.4rem 0 0.2rem;
+    }
+
+    .sc {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      background: none;
+    }
+
+    .sc:hover {
+      transform: scale(1.1);
+    }
+
+    .sc.sel {
+      border-color: #1a1a1a;
+      transform: scale(1.12);
+    }
+
+    .s1 {
+      background: #eaf3de;
+      color: #3b6d11;
+    }
+
+    .s2 {
+      background: #c0dd97;
+      color: #27500a;
+    }
+
+    .s3 {
+      background: #faeeda;
+      color: #633806;
+    }
+
+    .s4 {
+      background: #fac775;
+      color: #412402;
+    }
+
+    .s5 {
+      background: #f0997b;
+      color: #711b0c;
+    }
+
+    .s6 {
+      background: #d85a30;
+      color: #fff;
+    }
+
+    .s7 {
+      background: #a32d2d;
+      color: #fff;
+    }
+
+    /* Entry checkboxes in entry */
+    .tracker-check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 0;
+      border-bottom: 0.5px solid #f0ede8;
+    }
+
+    .tracker-check-row:last-child {
+      border-bottom: none;
+    }
+
+    .tracker-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .tracker-name {
+      font-size: 14px;
+      font-weight: 500;
+      flex: 1;
+      margin-left: 8px;
+    }
+
+    .toggle {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: #ddd;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .toggle input:checked+.toggle-track {
+      background: #1a1a1a;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      transition: left 0.2s;
+      pointer-events: none;
+    }
+
+    .toggle input:checked~.toggle-thumb {
+      left: 21px;
+    }
+
+    /* Calendar */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.875rem;
+    }
+
+    .cal-month {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .cal-nav {
+      display: flex;
+      gap: 6px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+    }
+
+    .cal-dow {
+      text-align: center;
+      font-size: 11px;
+      color: #aaa;
+      font-weight: 500;
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      background: #fff;
+      border: 0.5px solid #e8e6e0;
+      border-radius: 8px;
+      min-height: 62px;
+      padding: 5px 5px 4px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      position: relative;
+    }
+
+    .cal-day:hover {
+      border-color: #aaa;
+    }
+
+    .cal-day.other-month {
+      background: #faf9f7;
+      opacity: 0.5;
+    }
+
+    .cal-day.today {
+      border-color: #1a1a1a;
+      border-width: 1.5px;
+    }
+
+    .cal-day.selected {
+      background: #f0ede8;
+      border-color: #888;
+    }
+
+    .cal-daynum {
+      font-size: 11px;
+      color: #888;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .cal-day.today .cal-daynum {
+      color: #1a1a1a;
+      font-weight: 700;
+    }
+
+    .cal-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      margin-top: 2px;
+    }
+
+    .cal-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .cal-score {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      font-size: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* Day detail panel */
+    .detail-panel {
+      background: #fff;
+      border-radius: 12px;
+      border: 0.5px solid #ddd;
+      padding: 1rem 1.25rem;
+      margin-top: 0.75rem;
+    }
+
+    .detail-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: #555;
+    }
+
+    .detail-trackers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 0.5rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 0.5px solid #e0ddd8;
+    }
+
+    .score-chip {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* Entry list */
+    .tracker-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0.6rem 0;
+      border-bottom: 0.5px solid #f0ede8;
+    }
+
+    .tracker-item:last-child {
+      border-bottom: none;
+    }
+
+    .tracker-item-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .tracker-item-name {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .tracker-item-meta {
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    /* Color picker */
+    .color-pick {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .cp {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .cp:hover {
+      transform: scale(1.1);
+    }
+
+    .cp.sel {
+      border-color: #1a1a1a;
+      transform: scale(1.15);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: #aaa;
+      font-size: 13px;
+    }
+
+    .feedback {
+      font-size: 12px;
+      color: #3b6d11;
+      text-align: right;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .score-colors {
+      --c7: #eaf3de;
+      --c6: #c0dd97;
+      --c5: #faeeda;
+      --c4: #fac775;
+      --c3: #f0997b;
+      --c2: #d85a30;
+      --c1: #a32d2d;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <h1>Habit Tracker</h1>
+    <p class="sub">Enter your habits and vibes daily</p>
+    <nav>
+      <button class="active" onclick="switchTab('entry', this)">Entry</button>
+      <button onclick="switchTab('cal', this)">Calendar</button>
+      <button onclick="switchTab('trackers', this)">Trackers</button>
+      <button onclick="switchTab('settings', this)">Settings</button>
+    </nav>
+
+    <!-- LOG TAB -->
+    <div id="tab-entry" class="section active">
+      <div class="card">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="entry-date">
+        </div>
+        <div style="font-size: 14px; font-weight: 600; margin-bottom: 0.75rem">
+          How are you today?
+        </div>
+        <label>Vibes — 1 goood, 7 severely not good</label>
+        <div class="scale-row">
+          <button class="sc s1" onclick="sel(1)" id="sc1">1</button>
+          <button class="sc s2" onclick="sel(2)" id="sc2">2</button>
+          <button class="sc s3" onclick="sel(3)" id="sc3">3</button>
+          <button class="sc s4" onclick="sel(4)" id="sc4">4</button>
+          <button class="sc s5" onclick="sel(5)" id="sc5">5</button>
+          <button class="sc s6" onclick="sel(6)" id="sc6">6</button>
+          <button class="sc s7" onclick="sel(7)" id="sc7">7</button>
+        </div>
+        <div style="
+              display: flex;
+              justify-content: space-between;
+              font-size: 11px;
+              color: #bbb;
+              margin-bottom: 0.75rem;
+            ">
+          <span>Good</span><span>Not good</span>
+        </div>
+        <div class="form-group" style="margin-bottom: 0">
+          <label>Notes (triggers, observations…)</label>
+          <textarea id="entry-notes" placeholder="e.g. energetic, tired, symptomps, stressed"></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size: 14px; font-weight: 600; margin-bottom: 0.75rem">
+          Trackers taken today
+        </div>
+        <div id="entry-tracker-list">
+          <p class="empty" style="padding: 0.25rem 0">
+            No trackers yet — add them in the Trackers tab.
+          </p>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end">
+        <button class="btn btn-primary" onclick="saveEntry()">
+          Save entry
+        </button>
+      </div>
+      <p class="feedback" id="feedback"></p>
+    </div>
+
+    <!-- CALENDAR TAB -->
+    <div id="tab-cal" class="section">
+      <div class="card">
+        <div class="cal-header">
+          <button class="btn btn-sm" onclick="changeMonth(-1)">‹ Prev</button>
+          <span class="cal-month" id="cal-month-label"></span>
+          <button class="btn btn-sm" onclick="changeMonth(1)">Next ›</button>
+        </div>
+        <!-- legend -->
+        <div id="cal-legend" style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 0.75rem;
+              font-size: 12px;
+              color: #666;
+            "></div>
+        <div class="cal-grid" id="cal-grid">
+          <div class="cal-dow">Mon</div>
+          <div class="cal-dow">Tue</div>
+          <div class="cal-dow">Wed</div>
+          <div class="cal-dow">Thu</div>
+          <div class="cal-dow">Fri</div>
+          <div class="cal-dow">Sat</div>
+          <div class="cal-dow">Sun</div>
+        </div>
+      </div>
+      <div id="day-detail" style="display: none" class="detail-panel">
+        <div class="detail-title" id="detail-date"></div>
+        <div id="detail-body"></div>
+      </div>
+    </div>
+
+    <!-- MEDICATIONS TAB -->
+    <div id="tab-trackers" class="section">
+      <div style="
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 0.75rem;
+          ">
+        <button class="btn btn-primary" onclick="openAddEntry()">
+          + Add tracker
+        </button>
+      </div>
+      <div class="card" id="tracker-list-card">
+        <div id="tracker-list">
+          <p class="empty">No trackers added yet.</p>
+        </div>
+      </div>
+
+      <!-- Add/edit form (inline) -->
+      <div class="card" id="tracker-form" style="display: none">
+        <div style="font-size: 14px; font-weight: 600; margin-bottom: 0.875rem" id="tracker-form-title">
+          Add tracker
+        </div>
+        <div class="form-group">
+          <label>Name</label>
+          <input id="mf-name" placeholder="e.g. Went to gym, took meds" />
+        </div>
+        <div class="form-group">
+          <label>Type / notes (optional)</label>
+          <input id="mf-type" placeholder="e.g. should be taken before bed or I want to do this every morning" />
+        </div>
+        <div class="form-group">
+          <label>Colour</label>
+          <div class="color-pick" id="color-pick"></div>
+        </div>
+        <div style="
+              display: flex;
+              gap: 8px;
+              justify-content: flex-end;
+              margin-top: 0.25rem;
+            ">
+          <button class="btn" onclick="cancelEntryForm()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveTracker()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS TAB -->
+    <div id="tab-settings" class="section">
+      <div class="card">
+        <div style="font-size:14px;font-weight:600;margin-bottom:.75rem">
+          Data
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="exportData()">
+            <i class="fa-solid fa-download"></i>
+            Export data
+          </button>
+
+          <input type="file" id="import-file" hidden onchange="importData(event)" />
+
+          <button class="btn" onclick="document.getElementById('import-file').click()">
+            <i class="fa-solid fa-upload"></i>
+            Import data
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:14px;font-weight:600;margin-bottom:.75rem">
+          Storage
+        </div>
+
+        <p style="font-size:13px;color:#777">
+          Your data is stored locally on this device using browser storage.
+        </p>
+      </div>
+    </div>
+  </div>
+  <script>
+    const COLORS = [
+      "#d85a30",
+      "#378add",
+      "#639922",
+      "#7f77dd",
+      "#d4537e",
+      "#1d9e75",
+      "#ba7517",
+      "#444441",
+      "#e24b4a",
+      "#0f6e56",
+    ];
+    const SCORE_BG = [
+      "",
+      "#eaf3de",
+      "#c0dd97",
+      "#faeeda",
+      "#fac775",
+      "#f0997b",
+      "#d85a30",
+      "#a32d2d",
+    ];
+    const SCORE_TEXT = [
+      "",
+      "#3b6d11",
+      "#27500a",
+      "#633806",
+      "#412402",
+      "#711b0c",
+      "#fff",
+      "#fff",
+    ];
+    const SCORE_LABEL = [
+      "",
+      "Clear",
+      "Nearly clear",
+      "Mild",
+      "Moderate",
+      "Moderate–severe",
+      "Severe",
+      "Very severe",
+    ];
+
+    const STORAGE_KEY = 'daily_tracker_v1';
+    const saved = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || '{}'
+    );
+
+    let trackers = saved.trackers || [];
+    let entries = saved.entries || [];
+    let editEntryId = null;
+    let todayScore = 0;
+    let calYear, calMonth;
+    let selectedDay = null;
+
+    const today = new Date();
+    calYear = today.getFullYear();
+    calMonth = today.getMonth();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        trackers,
+        entries
+      }));
+    }
+
+    function toDateStr(y, m, d) {
+      return (
+        y +
+        "-" +
+        String(m + 1).padStart(2, "0") +
+        "-" +
+        String(d).padStart(2, "0")
+      );
+    }
+    const todayStr = toDateStr(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate(),
+    );
+
+    let selectedEntryDate = todayStr;
+
+    /* TAB SWITCHING */
+    function switchTab(t, btn) {
+      document
+        .querySelectorAll(".section")
+        .forEach((s) => s.classList.remove("active"));
+      document
+        .querySelectorAll("nav button")
+        .forEach((b) => b.classList.remove("active"));
+      document.getElementById("tab-" + t).classList.add("active");
+      btn.classList.add("active");
+      if (t === "entry") renderEntryTab();
+      if (t === "cal") renderCal();
+      if (t === "trackers") renderEntryList();
+    }
+
+    /* LOG TAB */
+    function sel(n) {
+      todayScore = n;
+      for (let i = 1; i <= 7; i++)
+        document.getElementById("sc" + i).classList.toggle("sel", i === n);
+    }
+
+    function renderEntryTab(date = selectedEntryDate) {
+
+      selectedEntryDate = date;
+
+      document.getElementById("entry-date").value = selectedEntryDate;
+
+      todayScore = 0;
+
+      for (let i = 1; i <= 7; i++) {
+        document.getElementById("sc" + i).classList.remove("sel");
+      }
+
+      document.getElementById("entry-notes").value = "";
+
+      // existing entry for selected date
+      const ex = entries.find((l) => l.date === selectedEntryDate);
+
+      if (ex) {
+        if (ex.score) sel(ex.score);
+
+        document.getElementById("entry-notes").value =
+          ex.notes || "";
+      }
+
+      const el = document.getElementById("entry-tracker-list");
+
+      if (!trackers.length) {
+        el.innerHTML =
+          '<p class="empty" style="padding:.25rem 0">No trackers yet — add them in the Trackers tab.</p>';
+        return;
+      }
+
+      const takenIds = ex ? ex.trackers || [] : [];
+
+      el.innerHTML = trackers
+        .map(
+          (m) => `
+    <div class="tracker-check-row">
+      <span class="tracker-dot" style="background:${m.color}"></span>
+
+      <span class="tracker-name">${m.name}</span>
+
+      <label class="toggle">
+        <input
+          type="checkbox"
+          id="chk-${m.id}"
+          ${takenIds.includes(m.id) ? "checked" : ""}
+        >
+
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>`
+        )
+        .join("");
+    }
+
+    function saveEntry() {
+      console.log('testi')
+      if (
+        !todayScore &&
+        !document.getElementById("entry-notes").value.trim() &&
+        !trackers.some((t) => document.getElementById("chk-" + t.id)?.checked)
+      ) {
+        alert("Enter at least a vibe score, a tracker, or notes.");
+        return;
+      }
+      const takenIds = trackers
+        .filter((t) => document.getElementById("chk-" + t.id)?.checked)
+        .map((t) => t.id);
+      const entry = {
+        date: selectedEntryDate,
+        score: todayScore,
+        notes: document.getElementById("entry-notes").value.trim(),
+        trackers: takenIds,
+      };
+      const idx = entries.findIndex(
+        (e) => e.date === selectedEntryDate
+      );
+      if (idx >= 0) entries[idx] = entry;
+      else entries.push(entry);
+      persist();
+      const fb = document.getElementById("feedback");
+      fb.textContent = "✓ Saved for " + selectedEntryDate;
+      fb.style.display = "block";
+      setTimeout(() => (fb.style.display = "none"), 2500);
+    }
+
+    /* CALENDAR */
+    function changeMonth(d) {
+      calMonth += d;
+      if (calMonth < 0) {
+        calMonth = 11;
+        calYear--;
+      }
+      if (calMonth > 11) {
+        calMonth = 0;
+        calYear++;
+      }
+      renderCal();
+    }
+
+    function renderCal() {
+      const monthNames = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
+      document.getElementById("cal-month-label").textContent =
+        monthNames[calMonth] + " " + calYear;
+
+      // legend
+      const leg = document.getElementById("cal-legend");
+      leg.innerHTML = trackers
+        .map(
+          (m) =>
+            `<span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:${m.color};display:inline-block"></span>${m.name}</span>`,
+        )
+        .join("");
+
+      const grid = document.getElementById("cal-grid");
+      // remove old day cells (keep 7 header cells)
+      while (grid.children.length > 7) grid.removeChild(grid.lastChild);
+
+      const first = new Date(calYear, calMonth, 1);
+      // Mon=0 offset: getDay() is 0=Sun,1=Mon...
+      let startDow = first.getDay(); // 0=Sun
+      startDow = (startDow + 6) % 7; // shift so Mon=0
+
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const daysInPrev = new Date(calYear, calMonth, 0).getDate();
+
+      const entryMap = {};
+      entries.forEach((l) => (entryMap[l.date] = l));
+
+      // prev month fill
+      for (let i = 0; i < startDow; i++) {
+        const d = daysInPrev - startDow + 1 + i;
+        const ds = toDateStr(
+          calYear,
+          calMonth - 1 < 0 ? 11 : calMonth - 1,
+          d,
+        );
+        grid.appendChild(makeCell(d, ds, true));
+      }
+      // current month
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = toDateStr(calYear, calMonth, d);
+        grid.appendChild(makeCell(d, ds, false));
+      }
+      // next month fill
+      const total = startDow + daysInMonth;
+      const remaining = (7 - (total % 7)) % 7;
+      for (let i = 1; i <= remaining; i++) {
+        const ds = toDateStr(
+          calYear,
+          calMonth + 1 > 11 ? 0 : calMonth + 1,
+          i,
+        );
+        grid.appendChild(makeCell(i, ds, true));
+      }
+      selectedDay = null;
+      document.getElementById("day-detail").style.display = "none";
+    }
+
+    function makeCell(d, ds, other) {
+      const cell = document.createElement("div");
+      cell.className =
+        "cal-day" +
+        (other ? " other-month" : "") +
+        (ds === todayStr ? " today" : "");
+      cell.dataset.ds = ds;
+
+      const num = document.createElement("div");
+      num.className = "cal-daynum";
+      num.textContent = d;
+      cell.appendChild(num);
+
+      const entry = entries.find((l) => l.date === ds);
+      if (entry) {
+        // score indicator top-right
+        if (entry.score) {
+          const sc = document.createElement("div");
+          sc.className = "cal-score";
+          sc.style.background = SCORE_BG[entry.score];
+          sc.style.color = SCORE_TEXT[entry.score];
+          sc.textContent = entry.score;
+          cell.appendChild(sc);
+        }
+        // tracker dots
+        if (entry.trackers && entry.trackers.length) {
+          const dotsWrap = document.createElement("div");
+          dotsWrap.className = "cal-dots";
+          entry.trackers.forEach((mid) => {
+            const tracker = trackers.find((m) => m.id === mid);
+            if (!tracker) return;
+            const dot = document.createElement("div");
+            dot.className = "cal-dot";
+            dot.style.background = tracker.color;
+            dotsWrap.appendChild(dot);
+          });
+          cell.appendChild(dotsWrap);
+        }
+      }
+      cell.onclick = () => showDayDetail(ds, cell);
+      return cell;
+    }
+
+    function showDayDetail(ds, cell) {
+      if (selectedDay) selectedDay.classList.remove("selected");
+      cell.classList.add("selected");
+      selectedDay = cell;
+
+      const panel = document.getElementById("day-detail");
+      const entry = entries.find((l) => l.date === ds);
+      document.getElementById("detail-date").textContent = ds;
+
+      if (!entry) {
+        document.getElementById("detail-body").innerHTML =
+          '<p style="font-size:13px;color:#aaa">No entry for this day.</p>';
+      } else {
+        const scoreHtml = entry.score
+          ? `<div style="margin-bottom:.5rem"><span class="score-chip" style="background:${SCORE_BG[entry.score]};color:${SCORE_TEXT[entry.score]}">${entry.score} — ${SCORE_LABEL[entry.score]}</span></div>`
+          : "";
+        const trackersHtml =
+          entry.trackers && entry.trackers.length
+            ? `<div class="detail-trackers">${entry.trackers
+              .map((mid) => {
+                const m = trackers.find((x) => x.id === mid);
+                return m
+                  ? `<span class="pill"><span class="tracker-dot" style="background:${m.color}"></span>${m.name}</span>`
+                  : "";
+              })
+              .join("")}</div>`
+            : '<p style="font-size:12px;color:#bbb;margin-bottom:.5rem">No trackers entered.</p>';
+        const notesHtml = entry.notes
+          ? `<p style="font-size:13px;color:#666;font-style:italic;margin-top:.25rem">"${entry.notes}"</p>`
+          : "";
+        document.getElementById("detail-body").innerHTML =
+          scoreHtml +
+          trackersHtml +
+          notesHtml +
+          `
+            <div style="margin-top:1rem">
+              <button class="btn btn-sm" onclick="openEntryFromCalendar('${ds}')">
+                Edit entry
+              </button>
+            </div>
+          `;
+      }
+      panel.style.display = "block";
+      // open entry tab for this day
+      selectedEntryDate = ds;
+    }
+
+    function openEntryFromCalendar(ds) {
+
+      selectedEntryDate = ds;
+
+      document
+        .querySelectorAll(".section")
+        .forEach((s) => s.classList.remove("active"));
+
+      document
+        .querySelectorAll("nav button")
+        .forEach((b) => b.classList.remove("active"));
+
+      document
+        .getElementById("tab-entry")
+        .classList.add("active");
+
+      document
+        .querySelector("nav button")
+        .classList.add("active");
+
+      renderEntryTab(ds);
+    }
+
+    /* MEDICATIONS */
+    function renderEntryList() {
+      cancelEntryForm();
+      const el = document.getElementById("tracker-list");
+      if (!trackers.length) {
+        el.innerHTML = '<p class="empty">No trackers added yet.</p>';
+        return;
+      }
+      el.innerHTML = trackers
+        .map(
+          (m) => `
+    <div class="tracker-item">
+      <div class="tracker-item-dot" style="background:${m.color}"></div>
+      <div style="flex:1">
+        <div class="tracker-item-name">${m.name}</div>
+        ${m.type ? `<div class="tracker-item-meta">${m.type}</div>` : ""}
+      </div>
+      <button class="btn btn-sm" onclick="editEntry('${m.id}')">Edit</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteEntry('${m.id}')">Remove</button>
+    </div>`,
+        )
+        .join("");
+    }
+
+    function openAddEntry() {
+      editEntryId = null;
+      document.getElementById("tracker-form-title").textContent =
+        "Add tracker";
+      document.getElementById("mf-name").value = "";
+      document.getElementById("mf-type").value = "";
+      renderColorPick(COLORS[trackers.length % COLORS.length]);
+      document.getElementById("tracker-form").style.display = "block";
+      document.getElementById("mf-name").focus();
+    }
+
+    function editEntry(id) {
+      const m = trackers.find((x) => x.id === id);
+      if (!m) return;
+      editEntryId = id;
+      document.getElementById("tracker-form-title").textContent =
+        "Edit tracker";
+      document.getElementById("mf-name").value = m.name;
+      document.getElementById("mf-type").value = m.type || "";
+      renderColorPick(m.color);
+      document.getElementById("tracker-form").style.display = "block";
+    }
+
+    function cancelEntryForm() {
+      editEntryId = null;
+      document.getElementById("tracker-form").style.display = "none";
+    }
+
+    function renderColorPick(selected) {
+      const el = document.getElementById("color-pick");
+      el.innerHTML = COLORS.map(
+        (c) =>
+          `<div class="cp${c === selected ? " sel" : ""}" style="background:${c}" onclick="pickColor('${c}',this)" title="${c}"></div>`,
+      ).join("");
+    }
+
+    function pickColor(c, el) {
+      document
+        .querySelectorAll(".cp")
+        .forEach((e) => e.classList.remove("sel"));
+      el.classList.add("sel");
+    }
+
+    function saveTracker() {
+      const name = document.getElementById("mf-name").value.trim();
+      if (!name) {
+        alert("Please enter a tracker name.");
+        return;
+      }
+      const color =
+        document.querySelector(".cp.sel")?.style.background || COLORS[0];
+      if (editEntryId) {
+        const m = trackers.find((x) => x.id === editEntryId);
+        if (m) {
+          m.name = name;
+          m.type = document.getElementById("mf-type").value.trim();
+          m.color = color;
+        }
+      } else {
+        trackers.push({
+          id: "m" + Date.now(),
+          name,
+          type: document.getElementById("mf-type").value.trim(),
+          color,
+        });
+      }
+      persist();
+      renderEntryList();
+    }
+
+    function deleteEntry(id) {
+      const m = trackers.find((x) => x.id === id);
+      if (!m || !confirm("Remove " + m.name + "?")) return;
+      trackers = trackers.filter((x) => x.id !== id);
+      persist();
+      renderEntryList();
+    }
+
+    document
+      .getElementById("entry-date")
+      .addEventListener("change", (e) => {
+        renderEntryTab(e.target.value);
+      });
+
+    // init
+    renderEntryTab();
+
+    function exportData() {
+      const data = {
+        trackers,
+        entries,
+        version: 1,
+        exportedAt: new Date().toISOString()
+      };
+
+      const blob = new Blob(
+        [JSON.stringify(data, null, 2)],
+        { type: 'application/json' }
+      );
+
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'daily-tracker-backup.json';
+      a.click();
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+
+          if (!data.trackers || !data.entries) {
+            throw new Error('Invalid backup');
+          }
+
+          trackers = data.trackers;
+          entries = data.entries;
+
+          persist();
+
+          alert('Import successful');
+          location.reload();
+
+        } catch (err) {
+          alert('Could not import file');
+        }
+      };
+
+      reader.readAsText(file);
+    }
+
+  </script>
+</body>
+
+</html>
